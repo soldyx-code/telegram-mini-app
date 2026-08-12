@@ -1,0 +1,463 @@
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+    --accent: #ffd60a;
+    --accent-strong: #ffcc00;
+
+    --tg-bg: var(--tg-theme-bg-color, #111111);
+    --tg-text: var(--tg-theme-text-color, #ffffff);
+    --tg-hint: var(--tg-theme-hint-color, #9b9b9b);
+
+    --glass: rgba(255, 255, 255, 0.075);
+    --glass-border: rgba(255, 255, 255, 0.13);
+
+    --shadow:
+        0 10px 40px rgba(0, 0, 0, 0.16);
+
+    --radius: 24px;
+}
+
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+
+    font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "Segoe UI",
+        Roboto,
+        Arial,
+        sans-serif;
+
+    color: var(--tg-text);
+    background:
+        radial-gradient(
+            circle at 15% 10%,
+            rgba(255, 214, 10, 0.13),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 90% 70%,
+            rgba(255, 193, 7, 0.10),
+            transparent 32%
+        ),
+        var(--tg-bg);
+
+    overflow-x: hidden;
+
+    padding:
+        calc(18px + var(--tg-safe-area-inset-top, 0px))
+        16px
+        calc(24px + var(--tg-safe-area-inset-bottom, 0px));
+}
+
+
+/* =========================
+   ФОН
+========================= */
+
+.glow {
+    position: fixed;
+
+    width: 240px;
+    height: 240px;
+
+    border-radius: 50%;
+
+    background: rgba(255, 214, 10, 0.09);
+
+    filter: blur(70px);
+
+    pointer-events: none;
+
+    z-index: -1;
+}
+
+.glow-1 {
+    top: -80px;
+    left: -100px;
+}
+
+.glow-2 {
+    right: -100px;
+    bottom: 10%;
+}
+
+
+/* =========================
+   APP
+========================= */
+
+.app {
+    width: 100%;
+    max-width: 600px;
+
+    margin: 0 auto;
+}
+
+
+/* =========================
+   TOPBAR
+========================= */
+
+.topbar {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 18px;
+}
+
+.hello {
+    font-size: 13px;
+    color: var(--tg-hint);
+
+    margin-bottom: 2px;
+}
+
+.username {
+    font-size: 19px;
+    font-weight: 750;
+}
+
+.balance {
+    display: flex;
+
+    align-items: center;
+    gap: 5px;
+
+    padding: 10px 14px;
+
+    border-radius: 18px;
+
+    background:
+        rgba(255, 214, 10, 0.13);
+
+    border: 1px solid
+        rgba(255, 214, 10, 0.22);
+
+    box-shadow:
+        0 8px 30px
+        rgba(255, 204, 0, 0.08);
+
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.currency {
+    font-size: 15px;
+}
+
+
+/* =========================
+   GLASS
+========================= */
+
+.glass {
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.095),
+            rgba(255, 255, 255, 0.035)
+        );
+
+    border: 1px solid var(--glass-border);
+
+    box-shadow: var(--shadow);
+
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+}
+
+
+/* =========================
+   HERO
+========================= */
+
+.hero {
+    display: flex;
+
+    align-items: center;
+    gap: 15px;
+
+    padding: 20px;
+
+    border-radius: var(--radius);
+
+    margin-bottom: 15px;
+}
+
+.hero-icon {
+    width: 52px;
+    height: 52px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 17px;
+
+    font-size: 27px;
+
+    background:
+        rgba(255, 214, 10, 0.14);
+
+    border:
+        1px solid rgba(255, 214, 10, 0.20);
+}
+
+.hero h1 {
+    margin: 0 0 3px;
+
+    font-size: 23px;
+}
+
+.hero p {
+    margin: 0;
+
+    color: var(--tg-hint);
+
+    font-size: 13px;
+}
+
+
+/* =========================
+   PRODUCTS
+========================= */
+
+.products {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 12px;
+}
+
+.product {
+    padding: 17px;
+
+    border-radius: var(--radius);
+
+    transition:
+        transform 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.18s ease;
+}
+
+.product:active {
+    transform: scale(0.985);
+
+    border-color:
+        rgba(255, 214, 10, 0.45);
+
+    box-shadow:
+        0 0 28px
+        rgba(255, 214, 10, 0.12);
+}
+
+.product-left {
+    display: flex;
+
+    gap: 13px;
+
+    align-items: center;
+}
+
+.product-icon {
+    width: 50px;
+    height: 50px;
+
+    flex-shrink: 0;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 16px;
+
+    background:
+        rgba(255, 255, 255, 0.07);
+
+    font-size: 25px;
+}
+
+.product h2 {
+    margin: 0 0 4px;
+
+    font-size: 17px;
+}
+
+.product p {
+    margin: 0;
+
+    font-size: 12px;
+
+    color: var(--tg-hint);
+}
+
+
+/* =========================
+   PRICE + BUTTON
+========================= */
+
+.product-bottom {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    margin-top: 17px;
+}
+
+.price {
+    display: flex;
+
+    align-items: center;
+    gap: 5px;
+
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.buy-button {
+    border: 0;
+
+    padding: 11px 17px;
+
+    border-radius: 14px;
+
+    background:
+        linear-gradient(
+            135deg,
+            #ffe45c,
+            #ffc400
+        );
+
+    color: #171300;
+
+    font-size: 12px;
+    font-weight: 900;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 7px 25px
+        rgba(255, 204, 0, 0.18);
+
+    transition:
+        transform 0.15s ease,
+        box-shadow 0.15s ease,
+        filter 0.15s ease;
+}
+
+.buy-button:hover {
+    filter: brightness(1.05);
+
+    box-shadow:
+        0 8px 30px
+        rgba(255, 204, 0, 0.28);
+}
+
+.buy-button:active {
+    transform: scale(0.94);
+
+    box-shadow:
+        0 0 30px
+        rgba(255, 204, 0, 0.45);
+}
+
+
+/* =========================
+   TOAST
+========================= */
+
+.toast {
+    position: fixed;
+
+    left: 50%;
+
+    bottom:
+        calc(25px + var(--tg-safe-area-inset-bottom, 0px));
+
+    transform:
+        translate(-50%, 20px);
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    padding: 12px 17px;
+
+    border-radius: 16px;
+
+    background:
+        rgba(30, 30, 30, 0.78);
+
+    border:
+        1px solid
+        rgba(255, 255, 255, 0.12);
+
+    backdrop-filter: blur(18px);
+
+    font-size: 13px;
+
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease;
+
+    z-index: 100;
+}
+
+.toast.show {
+    opacity: 1;
+
+    transform:
+        translate(-50%, 0);
+}
+
+
+/* =========================
+   LIGHT THEME
+========================= */
+
+body.light {
+    --glass:
+        rgba(255, 255, 255, 0.60);
+
+    --glass-border:
+        rgba(0, 0, 0, 0.08);
+
+    --shadow:
+        0 10px 35px
+        rgba(0, 0, 0, 0.07);
+}
+
+
+/* =========================
+   DESKTOP
+========================= */
+
+@media (min-width: 700px) {
+
+    body {
+        padding-top: 35px;
+    }
+
+    .product:hover {
+        transform: translateY(-2px);
+
+        border-color:
+            rgba(255, 214, 10, 0.25);
+    }
+}
