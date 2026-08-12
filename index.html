@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+    >
+
+    <title>Магазин</title>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="glow glow-1"></div>
+<div class="glow glow-2"></div>
+
+<div class="app">
+
+    <!-- Верхняя панель -->
+    <header class="topbar">
+        <div>
+            <div class="hello">Привет 👋</div>
+            <div class="username" id="username">@username</div>
+        </div>
+
+        <div class="balance">
+            <span id="balance">250</span>
+            <span class="currency">⭐</span>
+        </div>
+    </header>
+
+
+    <!-- Магазин -->
+    <section class="hero glass">
+        <div class="hero-icon">🛒</div>
+
+        <div>
+            <h1>Магазин</h1>
+            <p>Выбери нужный предмет</p>
+        </div>
+    </section>
+
+
+    <!-- Товары -->
+    <main class="products">
+
+        <article class="product glass">
+
+            <div class="product-left">
+                <div class="product-icon">🔇</div>
+
+                <div>
+                    <h2>Мут 10 минут</h2>
+                    <p>Временная блокировка чата</p>
+                </div>
+            </div>
+
+            <div class="product-bottom">
+
+                <div class="price">
+                    <span>50</span>
+                    <span>⭐</span>
+                </div>
+
+                <button
+                    class="buy-button"
+                    data-product="mute10"
+                >
+                    КУПИТЬ
+                </button>
+
+            </div>
+
+        </article>
+
+
+        <article class="product glass">
+
+            <div class="product-left">
+                <div class="product-icon">🏷️</div>
+
+                <div>
+                    <h2>Уникальный тег</h2>
+                    <p>Особый тег рядом с именем</p>
+                </div>
+            </div>
+
+            <div class="product-bottom">
+
+                <div class="price">
+                    <span>100</span>
+                    <span>⭐</span>
+                </div>
+
+                <button
+                    class="buy-button"
+                    data-product="unique_tag"
+                >
+                    КУПИТЬ
+                </button>
+
+            </div>
+
+        </article>
+
+
+        <article class="product glass">
+
+            <div class="product-left">
+                <div class="product-icon">🎁</div>
+
+                <div>
+                    <h2>Сюрприз</h2>
+                    <p>Случайная награда</p>
+                </div>
+            </div>
+
+            <div class="product-bottom">
+
+                <div class="price">
+                    <span>150</span>
+                    <span>⭐</span>
+                </div>
+
+                <button
+                    class="buy-button"
+                    data-product="surprise"
+                >
+                    КУПИТЬ
+                </button>
+
+            </div>
+
+        </article>
+
+    </main>
+
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="app.js"></script>
+
+</body>
+</html>
