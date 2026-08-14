@@ -1,9 +1,24 @@
 const tg = window.Telegram?.WebApp;
 
 
-/* =========================
-   TELEGRAM
-========================= */
+// ============================================================
+// НАСТРОЙКА API
+// ============================================================
+
+// ПОКА ЛОКАЛЬНЫЙ ТЕСТ.
+//
+// Когда backend будет размещён через HTTPS,
+// сюда поставим настоящий URL.
+//
+// Например:
+// const API_URL = "https://example.com";
+//
+const API_URL = "http://127.0.0.1:8001";
+
+
+// ============================================================
+// TELEGRAM
+// ============================================================
 
 if (tg) {
     tg.ready();
@@ -11,17 +26,22 @@ if (tg) {
 
     applyTelegramTheme();
 
-    tg.onEvent("themeChanged", applyTelegramTheme);
+    tg.onEvent(
+        "themeChanged",
+        applyTelegramTheme
+    );
 }
 
 
-/* =========================
-   THEME
-========================= */
+// ============================================================
+// THEME
+// ============================================================
 
 function applyTelegramTheme() {
 
-    if (!tg) return;
+    if (!tg) {
+        return;
+    }
 
     document.body.classList.toggle(
         "light",
@@ -30,142 +50,421 @@ function applyTelegramTheme() {
 }
 
 
-/* =========================
-   USER
-========================= */
-
-function getTelegramUser() {
-
-    if (!tg || !tg.initDataUnsafe) {
-        return null;
-    }
-
-    return tg.initDataUnsafe.user || null;
-}
-
-
-function renderUser() {
-
-    const user = getTelegramUser();
-
-    if (!user) return;
-
-    const usernameElement =
-        document.getElementById("username");
-
-    if (user.username) {
-        usernameElement.textContent =
-            "@" + user.username;
-    } else {
-        usernameElement.textContent =
-            user.first_name || "Пользователь";
-    }
-}
-
-renderUser();
-
-
-/* =========================
-   BALANCE
-========================= */
-
-let balance = 250;
-
-function renderBalance() {
-
-    document.getElementById(
-        "balance"
-    ).textContent = balance;
-}
-
-renderBalance();
-
-
-/* =========================
-   TOAST
-========================= */
+// ============================================================
+// TOAST
+// ============================================================
 
 function showToast(text) {
 
     const toast =
         document.getElementById("toast");
 
+    if (!toast) {
+        return;
+    }
+
     toast.textContent = text;
 
-    toast.classList.add("show");
+    toast.classList.add(
+        "show"
+    );
 
     setTimeout(() => {
-        toast.classList.remove("show");
+
+        toast.classList.remove(
+            "show"
+        );
+
     }, 2200);
 }
 
 
-/* =========================
-   BUY
-========================= */
+// ============================================================
+// TELEGRAM INIT DATA
+// ============================================================
 
-document
-    .querySelectorAll(".buy-button")
-    .forEach(button => {
+function getInitData() {
 
-        button.addEventListener(
-            "click",
-            () => {
+    if (!tg) {
+        throw new Error(
+            "Mini App открыт не внутри Telegram"
+        );
+    }
 
-                const product =
-                    button.dataset.product;
+    if (!tg.initData) {
+        throw new Error(
+            "Telegram initData отсутствует"
+        );
+    }
 
-                buyProduct(product);
+    return tg.initData;
+}
+
+
+// ============================================================
+// API REQUEST
+// ============================================================
+
+async function apiRequest(
+    endpoint,
+    options = {}
+) {
+
+    const initData =
+        getInitData();
+
+    const headers = {
+        "Content-Type":
+            "application/json",
+
+        "X-Telegram-Init-Data":
+            initData,
+
+        ...(options.headers || {})
+    };
+
+
+    const response =
+        await fetch(
+            API_URL + endpoint,
+            {
+                ...options,
+                headers
             }
         );
 
-    });
 
+    let data;
 
-function buyProduct(product) {
+    try {
 
-    const prices = {
+        data =
+            await response.json();
 
-        mute10: 50,
+    } catch {
 
-        unique_tag: 100,
-
-        surprise: 150
-
-    };
-
-    const price = prices[product];
-
-    if (!price) {
-        showToast("Товар не найден");
-        return;
+        throw new Error(
+            "Backend вернул некорректный ответ"
+        );
     }
 
 
-    if (balance < price) {
+    if (!response.ok) {
 
-        showToast(
-            "Недостаточно ⭐"
+        throw new Error(
+            data.detail ||
+            "Ошибка API"
+        );
+    }
+
+
+    return data;
+}
+
+
+// ============================================================
+// USER
+// ============================================================
+
+function renderUser(user) {
+
+    if (!user) {
+        return;
+    }
+
+    const usernameElement =
+        document.getElementById(
+            "username"
         );
 
+    if (!usernameElement) {
         return;
     }
 
 
+    if (user.username) {
+
+        usernameElement.textContent =
+            "@" + user.username;
+
+    } else {
+
+        usernameElement.textContent =
+            user.first_name ||
+            "Пользователь";
+    }
+}
+
+
+// ============================================================
+// BALANCE
+// ============================================================
+
+function renderBalance(
+    balance
+) {
+
+    const element =
+        document.getElementById(
+            "balance"
+        );
+
+    if (!element) {
+        return;
+    }
+
+    element.textContent =
+        Number(balance || 0);
+}
+
+
+// ============================================================
+// LOAD ME
+// ============================================================
+
+async function loadMe() {
+
+    try {
+
+        const data =
+            await apiRequest(
+                "/api/me"
+            );
+
+
+        if (!data.success) {
+            throw new Error(
+                "Не удалось получить профиль"
+            );
+        }
+
+
+        renderUser(
+            data.user
+        );
+
+
+        renderBalance(
+            data.balance
+        );
+
+
+        return data;
+
+    } catch (error) {
+
+        console.error(
+            "Ошибка /api/me:",
+            error
+        );
+
+
+        showToast(
+            error.message ||
+            "Ошибка загрузки профиля"
+        );
+
+
+        throw error;
+    }
+}
+
+
+// ============================================================
+// SHOP
+// ============================================================
+
+async function loadShop() {
+
+    try {
+
+        const data =
+            await apiRequest(
+                "/api/shop"
+            );
+
+
+        if (!data.success) {
+            throw new Error(
+                "Не удалось загрузить магазин"
+            );
+        }
+
+
+        renderShop(
+            data.items
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "Ошибка /api/shop:",
+            error
+        );
+
+
+        showToast(
+            "Не удалось загрузить магазин"
+        );
+    }
+}
+
+
+// ============================================================
+// RENDER SHOP
+// ============================================================
+
+function renderShop(
+    items
+) {
+
+    if (!Array.isArray(items)) {
+        return;
+    }
+
+
+    items.forEach(
+        item => {
+
+            const button =
+                document.querySelector(
+                    `.buy-button[data-product="${item.id}"]`
+                );
+
+
+            if (!button) {
+                return;
+            }
+
+
+            const product =
+                button.closest(
+                    ".product"
+                );
+
+
+            if (!product) {
+                return;
+            }
+
+
+            const price =
+                product.querySelector(
+                    ".price span"
+                );
+
+
+            if (price) {
+
+                price.textContent =
+                    item.price;
+            }
+
+
+            button.dataset.price =
+                item.price;
+        }
+    );
+}
+
+
+// ============================================================
+// BUY BUTTONS
+// ============================================================
+
+function setupBuyButtons() {
+
+    document
+        .querySelectorAll(
+            ".buy-button"
+        )
+        .forEach(
+            button => {
+
+                button.addEventListener(
+                    "click",
+                    async () => {
+
+                        const product =
+                            button.dataset.product;
+
+                        await buyProduct(
+                            product,
+                            button
+                        );
+                    }
+                );
+            }
+        );
+}
+
+
+// ============================================================
+// BUY PRODUCT
+// ============================================================
+
+async function buyProduct(
+    product,
+    button
+) {
+
     /*
-       ВАЖНО:
+        ВАЖНО:
 
-       Здесь пока только демонстрация.
+        Реальных покупок пока НЕТ.
 
-       Не делай реальное списание
-       баланса здесь.
+        Поэтому здесь специально
+        НЕ списываем баланс.
 
-       Настоящую покупку должен
-       подтверждать сервер/бот.
+        Следующим этапом подключим:
+        POST /api/buy/...
     */
 
 
     showToast(
-        "Покупка отправлена"
+        "Покупки подключим следующим этапом"
     );
 }
+
+
+// ============================================================
+// INITIALIZATION
+// ============================================================
+
+async function init() {
+
+    try {
+
+        if (!tg) {
+
+            showToast(
+                "Открой Mini App через Telegram"
+            );
+
+            return;
+        }
+
+
+        await loadMe();
+
+        await loadShop();
+
+        setupBuyButtons();
+
+
+    } catch (error) {
+
+        console.error(
+            "Ошибка запуска Mini App:",
+            error
+        );
+    }
+}
+
+
+// ============================================================
+// START
+// ============================================================
+
+init();
